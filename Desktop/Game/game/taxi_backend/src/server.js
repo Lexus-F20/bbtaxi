@@ -218,9 +218,15 @@ io.on('connection', (socket) => {
   console.log('Новое Socket.io подключение:', socket.id);
 
   // Клиент регистрирует свой userId
-  socket.on('register', (userId) => {
+  socket.on('register', async (userId) => {
     userSockets.set(String(userId), socket.id);
     console.log(`Пользователь ${userId} зарегистрирован с socket ${socket.id}`);
+    // Обновляем статус онлайн в БД
+    try {
+      const pool = require('./config/database');
+      await pool.query('UPDATE users SET is_online = true, last_seen = NOW() WHERE id = $1', [userId]);
+      io.emit('user:online', { userId: Number(userId), isOnline: true });
+    } catch (e) { console.error('Ошибка обновления онлайн-статуса:', e.message); }
   });
 
   // ========== ЧАТА ЧЕРЕЗ SOCKET ==========
@@ -253,11 +259,17 @@ io.on('connection', (socket) => {
   });
 
   // При отключении удаляем пользователя из хранилища
-  socket.on('disconnect', () => {
+  socket.on('disconnect', async () => {
     for (const [userId, socketId] of userSockets.entries()) {
       if (socketId === socket.id) {
         userSockets.delete(userId);
         console.log(`Пользователь ${userId} отключился`);
+        // Обновляем статус офлайн в БД
+        try {
+          const pool = require('./config/database');
+          await pool.query('UPDATE users SET is_online = false, last_seen = NOW() WHERE id = $1', [userId]);
+          io.emit('user:online', { userId: Number(userId), isOnline: false });
+        } catch (e) { console.error('Ошибка обновления офлайн-статуса:', e.message); }
         break;
       }
     }

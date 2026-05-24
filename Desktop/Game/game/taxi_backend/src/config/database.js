@@ -11,7 +11,8 @@ if (rawUrl) {
   const isInternal = rawUrl.includes('railway.internal');
   poolConfig = {
     connectionString: rawUrl,
-    ssl: false,
+    // Railway internal — без SSL; внешние управляемые БД (Neon/Render/Supabase) требуют SSL
+    ssl: isInternal ? false : { rejectUnauthorized: false },
     max: 10,
     idleTimeoutMillis: 30000,
     connectionTimeoutMillis: 30000,

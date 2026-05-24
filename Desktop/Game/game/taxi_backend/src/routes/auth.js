@@ -39,6 +39,9 @@ router.post('/login', async (req, res) => {
       return res.status(401).json({ error: 'Неверный логин или пароль' });
     }
 
+    // Обновляем last_seen при логине
+    await pool.query('UPDATE users SET last_seen = NOW(), is_online = true WHERE id = $1', [user.id]);
+
     const token = jwt.sign(
       {
         id: user.id,

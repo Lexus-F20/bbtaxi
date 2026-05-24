@@ -128,6 +128,8 @@ async function initDatabase() {
       ALTER TABLE conversations ADD COLUMN IF NOT EXISTS avatar_url TEXT;
       ALTER TABLE markers ADD COLUMN IF NOT EXISTS confirmed_at TIMESTAMP;
       ALTER TABLE messages ADD COLUMN IF NOT EXISTS attached_marker_id INTEGER REFERENCES markers(id);
+      ALTER TABLE users ADD COLUMN IF NOT EXISTS last_seen TIMESTAMP;
+      ALTER TABLE users ADD COLUMN IF NOT EXISTS is_online BOOLEAN DEFAULT false;
     `);
 
     // Создать администратора по умолчанию если нет пользователей

@@ -55,12 +55,12 @@ router.post('/', upload.single('file'), async (req, res) => {
 
     console.log(`[upload] Сохранено в Storage: ${fileName}`);
 
-    // Отдаём URL через наш прокси /media/* — он стримит файл через Admin SDK,
-    // обходит Firebase Security Rules и App Check без каких-либо IAM-разрешений.
-    const host = process.env.RAILWAY_PUBLIC_DOMAIN
-      ? `https://${process.env.RAILWAY_PUBLIC_DOMAIN}`
-      : `${req.protocol}://${req.get('host')}`;
-    const mediaUrl = `${host}/media/${fileName}`;
+    // Отдаём ПРЯМОЙ URL Firebase Storage с download-токеном — файл грузится
+    // напрямую из CDN Google, минуя наш сервер. download-токен обходит
+    // Security Rules и не требует IAM signBlob. Прокси /media/* остаётся для
+    // обратной совместимости со старыми ссылками.
+    const encodedPath = encodeURIComponent(fileName);
+    const mediaUrl = `https://firebasestorage.googleapis.com/v0/b/${bucket.name}/o/${encodedPath}?alt=media&token=${downloadToken}`;
 
     console.log(`[upload] URL: ${mediaUrl}`);
 

@@ -13,7 +13,7 @@ router.get('/:id/profile', async (req, res) => {
     const { id } = req.params;
 
     const userResult = await pool.query(
-      'SELECT id, name, role, rating, created_at FROM users WHERE id = $1 AND is_active = true',
+      'SELECT id, name, role, rating, created_at, is_online, last_seen, avatar_url FROM users WHERE id = $1 AND is_active = true',
       [id]
     );
 
